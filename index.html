@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SalitaPop! — Filipino Vocabulary Quiz</title>
+<style>
+  :root{
+    --pink:#ff9fc1;
+    --blue:#8fcfff;
+    --deep:#3a3a3a;
+    --card:#ffffff;
+    --glass: rgba(255,255,255,0.7);
+    --accent:#ffd166;
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    background: linear-gradient(135deg,var(--pink),var(--blue));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+    color:var(--deep);
+  }
+  .wrap{
+    width:980px;
+    max-width:98%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.15);
+    overflow:hidden;
+  }
+  header{
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px dashed rgba(0,0,0,0.06);
+  }
+  .logo{
+    width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--pink));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-weight:700;
+    font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,0.12);
+    position:relative;
+  }
+  .logo .star{position:absolute;right:6px;top:6px;font-size:10px;opacity:0.9;animation:blink 1.2s infinite}
+  @keyframes blink{0%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+  .title{
+    flex:1;
+  }
+  .title h1{margin:0;font-size:18px}
+  .title p{margin:0;font-size:12px;color:#3a3a3a88}
+  .controls{display:flex;gap:8px;align-items:center}
+  .small{font-size:13px;color:#333}
+  main{display:flex;gap:18px;padding:20px}
+  .left{flex:2;background:var(--card);border-radius:12px;padding:18px;min-height:360px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+  .right{width:300px;flex:0 0 300px}
+  .card{background:var(--glass);border-radius:12px;padding:12px;margin-bottom:12px}
+  label{display:block;font-size:13px;margin-bottom:6px;color:#444}
+  input[type="text"], select{
+    width:100%;padding:10px;border-radius:8px;border:1px solid #eee;font-size:14px;
+  }
+  .start-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  button{cursor:pointer;padding:10px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--pink),var(--blue));color:white;font-weight:600}
+  .btn-ghost{background:transparent;border:1px dashed rgba(0,0,0,0.06);color:var(--deep)}
+  .question-area{margin-top:16px}
+  .qword{font-size:26px;font-weight:700;margin-bottom:6px}
+  .qdesc{color:#444;margin-bottom:12px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{
+    padding:12px;border-radius:10px;background:white;border:2px solid transparent;box-shadow:0 6px 18px rgba(0,0,0,0.06);font-weight:600;
+    transition:all .18s;cursor:pointer;text-align:left;
+  }
+  .opt:hover{transform:translateY(-4px)}
+  .opt.correct{border-color:#3ddc84;background:linear-gradient(180deg,#eaffef,#f5fff8)}
+  .opt.wrong{border-color:#ff6b6b;background:linear-gradient(180deg,#fff0f0,#fff8f8)}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  .score{font-weight:700}
+  .progress{height:8px;background:#eee;border-radius:20px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));width:0%}
+  .leaderboard{max-height:360px;overflow:auto}
+  .lb-item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px dashed rgba(0,0,0,0.04);align-items:center}
+  .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:#ffffffaa;border:1px solid rgba(0,0,0,0.04)}
+  footer{padding:12px 20px;color:#333;text-align:center;font-size:13px}
+  .reveal{margin-top:12px;padding:10px;border-radius:10px;background:#fff9df;border:1px solid rgba(0,0,0,0.05)}
+  .tiny{font-size:12px;color:#555}
+  .hidden{display:none}
+  @media (max-width:880px){
+    main{flex-direction:column}
+    .right{width:100%}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="SalitaPop quiz app">
+    <header>
+      <div class="logo">SP<div class="star">★</div></div>
+      <div class="title">
+        <h1>SalitaPop! <span class="tiny">— Interactive Filipino Vocabulary</span></h1>
+        <p class="tiny">An Interactive Digital Tool for Enhancing Knowledge of Filipino Vocabulary</p>
+      </div>
+      <div class="controls">
+        <div class="small">Grade 6</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="left">
+        <!-- Login / Start -->
+        <div class="card" id="startCard">
+          <label for="playerName">Name</label>
+          <input id="playerName" type="text" placeholder="Type your name (e.g. Ana Cruz)" />
+          <label for="playerSection" style="margin-top:10px">Section</label>
+          <input id="playerSection" type="text" placeholder="Section (e.g. 6A)" />
+          <label style="margin-top:10px">Difficulty</label>
+          <select id="difficulty">
+            <option value="madali">Madali</option>
+            <option value="katamtaman" selected>Katamtaman</option>
+            <option value="mahirap">Mahirap</option>
+          </select>
+          <div class="start-row">
+            <button id="startBtn">Start Quiz</button>
+            <button class="btn-ghost" id="viewLB">View Leaderboard</button>
+          </div>
+          <p class="tiny" style="margin-top:10px">Tips: Piliin ang pinakamalapit na kahulugan. Walang timer — basahin ng maayos.</p>
+        </div>
+
+        <!-- Quiz area -->
+        <div id="quizCard" class="card hidden" aria-live="polite">
+          <div class="question-area">
+            <div class="qmeta" style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="qword" id="qWord">Salita</div>
+                <div class="qdesc" id="qHint">Piliin ang tamang kahulugan.</div>
+              </div>
+              <div class="tag" id="qDiff">Katamtaman</div>
+            </div>
+
+            <div class="options" id="optionsWrap"></div>
+
+            <div class="meta">
+              <div class="score">Score: <span id="score">0</span></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div class="tiny">Q <span id="qIndex">1</span>/<span id="qTotal">20</span></div>
+              </div>
+            </div>
+
+            <div class="progress" aria-hidden="true" style="margin-top:10px">
+              <i id="progressBar"></i>
+            </div>
+
+            <div id="afterReveal" class="reveal hidden"></div>
+
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button id="nextBtn" class="hidden">Next</button>
+              <button id="endEarly" class="btn-ghost">End Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultCard" class="card hidden">
+          <h3>Result</h3>
+          <p id="resultText"></p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="saveScoreBtn">Save to Leaderboard</button>
+            <button id="retryBtn" class="btn-ghost">Try Again</button>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="right">
+        <div class="card">
+          <h4 style="margin:0 0 8px 0">Leaderboard</h4>
+          <div class="leaderboard" id="leaderboardList">
+            <!-- filled by JS -->
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="clearLB" class="btn-ghost">Clear Leaderboard</button>
+            <button id="refreshLB" class="btn-ghost">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px 0">About</h4>
+          <p class="tiny" style="margin:0">SalitaPop helps Grade 6 learners practice Filipino vocabulary in a fun, fast quiz format with immediate feedback and a friendly leaderboard.</p>
+        </div>
+
+      </aside>
+    </main>
+
+    <footer>
+      <div class="tiny">Made for learners • Cute design • No music</div>
+    </footer>
+  </div>
+
+<script>
+/* ======= QUESTIONS BANK =======
+ Each question object: {word, options:[...], answerIndex, difficulty}
+ Difficulty: "madali", "katamtaman", "mahirap"
+ This set is 20 items for Grade 6 vocabulary practice.
+*/
+const QUESTIONS = [
+  {word:"Marubdob", options:["matinding damdamin","mababang loob","malambot na pakiramdam","malamig na emosyon"], answer:0, difficulty:"mahirap"},
+  {word:"Alab", options:["pag-ibig o matinding damdamin","malamig na simoy","tahimik na damdamin","pagkain"], answer:0, difficulty:"katamtaman"},
+  {word:"Butil", options:["maliliit na buto","maliliit na butil ng pagkain","maliliit na hayop","malalaking bato"], answer:1, difficulty:"madali"},
+  {word:"Dalisay", options:["malinaw o dalisay","marumi","madilim","mabilis"], answer:0, difficulty:"katamtaman"},
+  {word:"Lihim", options:["isip","nakabantang bagay","hindi alam o natatagong bagay","malawak na taniman"], answer:2, difficulty:"madali"},
+  {word:"Siklab", options:["biglang paglabas ng damdamin o apoy","bahagyang hangin","malamig na panahon","paglaganap ng sakit"], answer:0, difficulty:"katamtaman"},
+  {word:"Tagumpay", options:["pagkabigo","pagkapanalo o tagumpay","pag-aaway","pagkawala"], answer:1, difficulty:"madali"},
+  {word:"Sagana", options:["may kakulangan","masagana o maraming dala","mabagal","mahirap"], answer:1, difficulty:"katamtaman"},
+  {word:"Malikhain", options:["malamig","may pagkamalikhain","mabangis","malaking problema"], answer:1, difficulty:"katamtaman"},
+  {word:"Mapagkumbaba", options:["mayabang","mapagkumbaba (humble)","mahigpit","matipid"], answer:1, difficulty:"katamtaman"},
+  {word:"Pagsubok", options:["araw-araw na gawain","hamon o pagsubok","malulot na pagkain","magandang sandali"], answer:1, difficulty:"madali"},
+  {word:"Guniguni", options:["tunay na pangyayari","imahinasyon o guniguni","malamig na simoy","kanta"], answer:1, difficulty:"mahirap"},
+  {word:"Bighani", options:["pangit","kagandahan o pang-akit","kakulangan","lakas"], answer:1, difficulty:"mahirap"},
+  {word:"Kiram", options:["kulang sa ganda","sariling kapangyarihan","pamamaga o sakit ng ngipin","mabilis na takbo"], answer:2, difficulty:"mahirap"},
+  {word:"Maharlika", options:["naghaharing uri","maliit na hayop","mula sa dagat","malamig na lugar"], answer:0, difficulty:"mahirap"},
+  {word:"Makulay", options:["marupok","may maraming kulay","mabigat","maitim"], answer:1, difficulty:"madali"},
+  {word:"Maunlad", options:["mahina","umunlad o umunlad na estado","mabilis kumain","malungkot"], answer:1, difficulty:"katamtaman"},
+  {word:"Malikhain", options:["may imahinasyon","mabagal","mapanganib","mabango"], answer:0, difficulty:"madali"},
+  {word:"Nag-aalab", options:["nahihimatay","sumisiklab o nag-iinit ang damdamin","tahimik na pag-iisip","umiwas"], answer:1, difficulty:"katamtaman"},
+  {word:"Hinagpis", options:["kaligayahan","malalim na kalungkutan o hinagpis","kanais-nais","pagkain"], answer:1, difficulty:"mahirap"}
+];
+
+// UI elements
+const playerName = document.getElementById('playerName');
+const playerSection = document.getElementById('playerSection');
+const difficultySel = document.getElementById('difficulty');
+const startBtn = document.getElementById('startBtn');
+const startCard = document.getElementById('startCard');
+
+const quizCard = document.getElementById('quizCard');
+const qWord = document.getElementById('qWord');
+const qHint = document.getElementById('qHint');
+const qDiff = document.getElementById('qDiff');
+const optionsWrap = document.getElementById('optionsWrap');
+const scoreEl = document.getElementById('score');
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+const progressBar = document.getElementById('progressBar');
+const afterReveal = document.getElementById('afterReveal');
+const nextBtn = document.getElementById('nextBtn');
+const endEarly = document.getElementById('endEarly');
+
+const resultCard = document.getElementById('resultCard');
+const resultText = document.getElementById('resultText');
+const saveScoreBtn = document.getElementById('saveScoreBtn');
+const retryBtn = document.getElementById('retryBtn');
+
+const leaderboardList = document.getElementById('leaderboardList');
+const viewLB = document.getElementById('viewLB');
+const clearLB = document.getElementById('clearLB');
+const refreshLB = document.getElementById('refreshLB');
+
+let workingQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let totalQuestions = 20;
+
+/* -- Helpers -- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
+function pickQuestions(diff){
+  // filter by difficulty; for madali choose easier ones; for mahirap choose harder ones; katamtaman mix
+  let pool = [];
+  if(diff==='madali') pool = QUESTIONS.filter(q=> q.difficulty==='madali' || q.difficulty==='katamtaman');
+  else if(diff==='mahirap') pool = QUESTIONS.filter(q=> q.difficulty==='mahirap' || q.difficulty==='katamtaman');
+  else pool = QUESTIONS.slice();
+  pool = shuffle(pool);
+  // ensure we have enough; if not, reuse pool
+  if(pool.length < totalQuestions){
+    while(pool.length < totalQuestions) pool = pool.concat(shuffle(QUESTIONS));
+    pool = pool.slice(0, totalQuestions);
+  } else pool = pool.slice(0, totalQuestions);
+  return pool;
+}
+
+/* -- Leaderboard in localStorage -- */
+const LB_KEY = 'salitapop_leaderboard_v1';
+function loadLeaderboard(){
+  const raw = localStorage.getItem(LB_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+function saveLeaderboard(list){
+  localStorage.setItem(LB_KEY, JSON.stringify(list));
+}
+function renderLeaderboard(){
+  const list = loadLeaderboard().sort((a,b)=> b.score - a.score || (new Date(b.date) - new Date(a.date)));
+  leaderboardList.innerHTML = '';
+  if(!list.length){
+    leaderboardList.innerHTML = '<div class="tiny">No scores yet — be the first!</div>';
+    return;
+  }
+  list.slice(0,50).forEach((it, idx)=>{
+    const el = document.createElement('div'); el.className='lb-item';
+    el.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><strong>#${idx+1}</strong>
+      <div style="min-width:140px"><div style="font-weight:700">${it.name}</div><div class="tiny">${it.section} • ${new Date(it.date).toLocaleString()}</div></div>
+      </div>
+      <div style="text-align:right"><div style="font-weight:800">${it.score}</div><div class="tiny">/ ${totalQuestions}</div></div>`;
+    leaderboardList.appendChild(el);
+  });
+}
+
+/* -- Quiz flow -- */
+function startQuiz(){
+  const name = playerName.value.trim();
+  if(!name){ alert('Please type your name para masave sa leaderboard.'); playerName.focus(); return; }
+  const sec = playerSection.value.trim() || '-';
+  const diff = difficultySel.value;
+  // prepare
+  workingQuestions = pickQuestions(diff);
+  // mark difficulty in tag
+  qTotal.textContent = totalQuestions;
+  // reset
+  currentIndex = 0; score = 0;
+  scoreEl.textContent = score;
+  startCard.classList.add('hidden');
+  resultCard.classList.add('hidden');
+  quizCard.classList.remove('hidden');
+  renderQuestion();
+  renderLeaderboard();
+}
+
+function renderQuestion(){
+  answered = false;
+  afterReveal.classList.add('hidden');
+  nextBtn.classList.add('hidden');
+  const q = workingQuestions[currentIndex];
+  qWord.textContent = q.word;
+  qHint.textContent = 'Piliin ang pinakamalapit na kahulugan.';
+  qDiff.textContent = difficultySel.value.charAt(0).toUpperCase() + difficultySel.value.slice(1);
+  qIndex.textContent = currentIndex+1;
+  // options randomize
+  const opts = q.options.map((o,i)=>({o,i}));
+  shuffle(opts);
+  optionsWrap.innerHTML = '';
+  opts.forEach(item=>{
+    const b = document.createElement('div');
+    b.className='opt';
+    b.tabIndex=0;
+    b.textContent = item.o;
+    b.dataset.origIndex = item.i;
+    b.addEventListener('click', ()=> selectOption(b, q));
+    b.addEventListener('keypress', (e)=>{ if(e.key==='Enter') selectOption(b,q) });
+    optionsWrap.appendChild(b);
+  });
+  // progress bar
+  const pct = Math.round((currentIndex/totalQuestions)*100);
+  progressBar.style.width = pct + '%';
+}
+
+function selectOption(el, q){
+  if(answered) return;
+  answered = true;
+  const chosenIdx = Number(el.dataset.origIndex);
+  const correctIdx = q.answer;
+  // mark chosen
+  if(chosenIdx === correctIdx){
+    el.classList.add('correct');
+    score++;
+    scoreEl.textContent = score;
+    afterReveal.textContent = 'Tama! ✅ Ang ibig sabihin ay: ' + q.options[correctIdx];
+    afterReveal.classList.remove('hidden');
+  } else {
+    el.classList.add('wrong');
+    // highlight correct option
+    const optEls = Array.from(optionsWrap.children);
+    optEls.forEach(node=>{
+      if(Number(node.dataset.origIndex) === correctIdx) node.classList.add('correct');
+    });
+    afterReveal.textContent = 'Hindi tama. Ang tamang sagot: ' + q.options[correctIdx];
+    afterReveal.classList.remove('hidden');
+  }
+  // show next or finish
+  if(currentIndex < totalQuestions - 1){
+    nextBtn.classList.remove('hidden');
+  } else {
+    // finish
+    nextBtn.textContent = 'Finish';
+    nextBtn.classList.remove('hidden');
+  }
+}
+
+nextBtn.addEventListener('click', ()=>{
+  if(currentIndex < totalQuestions -1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+endEarly.addEventListener('click', ()=>{
+  if(confirm('Taposin na ba ang quiz? (current score mase-save kung gusto mo)')) finishQuiz();
+});
+
+function finishQuiz(){
+  quizCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+  resultText.innerHTML = `<strong>${playerName.value}</strong> (${playerSection.value || '-'}) scored <strong>${score}</strong> out of <strong>${totalQuestions}</strong>.`;
+  // reveal percentile and rank among local leaderboard
+  const list = loadLeaderboard();
+  const better = list.filter(x=> x.score > score).length;
+  const rank = better + 1;
+  resultText.innerHTML += `<div class="tiny" style="margin-top:8px">Current leaderboard rank (if saved): #${rank} or lower. Save to update leaderboard.</div>`;
+}
+
+saveScoreBtn.addEventListener('click', ()=>{
+  const list = loadLeaderboard();
+  list.push({name:playerName.value.trim(), section:playerSection.value.trim() || '-', score, date: new Date().toISOString()});
+  saveLeaderboard(list);
+  alert('Score saved! Check the leaderboard at the right.');
+  renderLeaderboard();
+});
+
+retryBtn.addEventListener('click', ()=>{
+  // reset to start
+  resultCard.classList.add('hidden');
+  startCard.classList.remove('hidden');
+  // keep name/section/difficulty as-is
+});
+
+viewLB.addEventListener('click', ()=>{
+  // just show leaderboard (scroll)
+  document.querySelector('.right').scrollIntoView({behavior:'smooth'});
+});
+
+clearLB.addEventListener('click', ()=>{
+  if(confirm('Clear entire leaderboard?')){ localStorage.removeItem(LB_KEY); renderLeaderboard(); }
+});
+refreshLB.addEventListener('click', ()=> renderLeaderboard());
+
+startBtn.addEventListener('click', startQuiz);
+
+// auto-fill sample name for convenience
+playerName.value = playerName.value || 'Juan Dela Cruz';
+playerSection.value = playerSection.value || '6A';
+
+// show leaderboard on load
+renderLeaderboard();
+
+/* Accessibility / small polish */
+playerName.addEventListener('input', ()=>{
+  // show typed name somewhere if needed — already visible in input
+});
+</script>
+</body>
+</html>
